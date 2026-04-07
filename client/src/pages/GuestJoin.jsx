@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, KeyRound, User } from 'lucide-react';
 
 export default function GuestJoin() {
     const navigate = useNavigate();
-    const [pin, setPin] = useState('');
+    const [searchParams] = useSearchParams();
+    const initialPin = (searchParams.get('pin') || '').replace(/[^0-9]/g, '').slice(0, 6);
+    const [pin, setPin] = useState(initialPin);
     const [username, setUsername] = useState('');
 
     const handleJoin = (e) => {
@@ -18,7 +20,14 @@ export default function GuestJoin() {
     };
 
     return (
-        <div className="flex justify-center items-center min-h-screen p-4">
+        <div className="flex flex-col justify-center items-center min-h-screen p-4 gap-4">
+            <button
+                onClick={() => navigate('/')}
+                className="inline-flex items-center rounded-full border border-white/20 bg-white/5 px-4 py-2 text-sm font-black tracking-wide text-teal-300 hover:bg-white/10 hover:text-teal-200 transition-colors"
+                title="Về trang chủ"
+            >
+                QUIZ ARENA
+            </button>
             <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}

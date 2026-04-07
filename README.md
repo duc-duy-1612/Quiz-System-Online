@@ -49,11 +49,25 @@ npm install
 npm run dev
 ```
 
-### 3. Trải nghiệm
+### 3. Chạy gọn một lệnh (backend + frontend)
+Tại thư mục gốc (sau `npm install` ở root và `npm install` trong `client`):
+```bash
+npm run dev:all
+```
+- **Frontend:** `http://localhost:5173` (API và Socket.io được proxy qua cùng cổng 5173)
+- **Backend:** cổng `5000` (chỉ dùng nội bộ; trình duyệt gọi `/api` và `/socket.io` qua Vite)
+
+### 4. Trải nghiệm
 - **Frontend** sẽ chạy tại: `http://localhost:5173`
-- **Backend API & Socket** chạy tại: `http://localhost:5000`
+- **Backend** lắng nghe tại: `http://localhost:5000` (không cần mở trực tiếp trên điện thoại)
 
 Mở trình duyệt truy cập `http://localhost:5173`. Bạn có thể mở nhiều tab để đóng giả 1 người Host (Tạo phòng) và nhiều Guest (Học sinh) để xem các hiệu ứng đồ họa và socket real-time.
+
+### 5. QR để điện thoại (mạng khác / 4G) join được
+- Trong `client`, tạo file `.env` từ `client/.env.example`.
+- Cài [ngrok](https://ngrok.com/) (hoặc tunnel tương tự), chạy: `ngrok http 5173`.
+- Gán `VITE_PUBLIC_URL=https://<URL-ngrok>` (không có dấu `/` ở cuối), rồi chạy lại `npm run dev` (hoặc `npm run dev:all`).
+- Mở app bằng chính URL ngrok trên máy host; QR trên màn lobby sẽ trùng URL đó.
 
 ## Cấu trúc thư mục chính
 - `/client`: Chứa source code React frontend (Vite, TailwindCSS).

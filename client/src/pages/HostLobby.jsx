@@ -3,11 +3,21 @@ import { useNavigate } from 'react-router-dom';
 import { socket } from '../socket';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Users, XCircle, PlayCircle } from 'lucide-react';
+import { QRCodeCanvas } from 'qrcode.react';
+
+function joinBaseUrl() {
+    const fromEnv = import.meta.env.VITE_PUBLIC_URL;
+    if (fromEnv && String(fromEnv).trim()) {
+        return String(fromEnv).trim().replace(/\/$/, '');
+    }
+    return window.location.origin;
+}
 
 export default function HostLobby() {
     const navigate = useNavigate();
     const [pin, setPin] = useState(sessionStorage.getItem('host_pin'));
     const [players, setPlayers] = useState([]);
+    const joinUrl = `${joinBaseUrl()}/join?pin=${encodeURIComponent(pin || '')}`;
 
     useEffect(() => {
         if(!pin) navigate('/host');
@@ -43,6 +53,40 @@ export default function HostLobby() {
                 <p className="text-sm font-bold uppercase tracking-widest text-slate-500 mb-2">Truy cập web và nhập mã PIN:</p>
                 <h1 className="text-7xl font-black tracking-[0.2em] text-indigo-600">{pin}</h1>
             </motion.div>
+
+            <div className="mb-8 w-full max-w-5xl flex justify-center">
+                <div className="bg-white/10 border border-white/20 rounded-2xl p-5 flex flex-col items-center gap-3">
+                    <p className="text-sm font-bold text-slate-300">Quét QR để vào phòng (cùng Wi‑Fi / tunnel)</p>
+                    <div className="bg-white p-3 rounded-xl">
+                        <QRCodeCanvas value={joinUrl} size={150} />
+                    </div>
+                    <p className="text-xs text-slate-400 break-all text-center max-w-sm px-2">{joinUrl}</p>
+                    <div className="flex flex-wrap gap-2 justify-center">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                navigator.clipboard.writeText(joinUrl).catch(() => {});
+                            }}
+                            className="text-xs font-bold bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded-lg"
+                        >
+                            Sao chép link
+                        </button>
+                        <a
+                            href={joinUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs font-bold bg-indigo-600 hover:bg-indigo-500 px-3 py-2 rounded-lg"
+                        >
+                            Mở thử (tab mới)
+                        </a>
+                    </div>
+                    {import.meta.env.VITE_PUBLIC_URL && (
+                        <p className="text-[11px] text-emerald-400/90 text-center max-w-sm">
+                            Đang dùng URL công khai (VITE_PUBLIC_URL).
+                        </p>
+                    )}
+                </div>
+            </div>
 
             <div className="w-full max-w-5xl flex justify-between items-end mb-6">
                 <div className="flex items-center gap-3 bg-white/10 px-6 py-3 rounded-full border border-white/20">

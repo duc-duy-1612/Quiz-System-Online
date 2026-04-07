@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../lib/api';
 import { motion } from 'framer-motion';
 import { Save, Plus, Trash2, ArrowLeft } from 'lucide-react';
 
@@ -14,7 +14,7 @@ export default function HostCreateQuiz() {
     const [allowedCards, setAllowedCards] = useState([]);
 
     useEffect(() => {
-        axios.get('http://localhost:5000/api/cards')
+        api.get('/api/cards')
             .then(res => {
                 setAllCards(res.data);
                 setAllowedCards(res.data.map(c => c.type)); // Mặc định chọn tất cả
@@ -68,7 +68,7 @@ export default function HostCreateQuiz() {
         });
 
         try {
-            await axios.post('http://localhost:5000/api/quizzes', {
+            await api.post('/api/quizzes', {
                 title,
                 questions: formattedQuestions,
                 allowedCards

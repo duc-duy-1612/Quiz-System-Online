@@ -1,5 +1,8 @@
 import { io } from 'socket.io-client';
 
-// Kết nối tới Backend Express Node.js chạy ở cổng 5000
-const URL = 'http://localhost:5000';
-export const socket = io(URL, { autoConnect: true });
+// Cùng origin; Vite proxy WebSocket /socket.io -> backend :5000
+export const socket = io(window.location.origin, {
+    autoConnect: true,
+    path: '/socket.io',
+    transports: ['websocket', 'polling']
+});

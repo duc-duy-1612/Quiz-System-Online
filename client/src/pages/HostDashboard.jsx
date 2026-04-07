@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../lib/api';
 import { socket } from '../socket';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Plus, X, Zap } from 'lucide-react';
@@ -16,11 +16,11 @@ export default function HostDashboard() {
     const [selectedCards, setSelectedCards] = useState([]);
 
     useEffect(() => {
-        axios.get('http://localhost:5000/api/quizzes')
+        api.get('/api/quizzes')
             .then(res => setQuizzes(res.data))
             .catch(err => console.error(err));
 
-        axios.get('http://localhost:5000/api/cards')
+        api.get('/api/cards')
             .then(res => setAllCards(res.data))
             .catch(err => console.error(err));
     }, []);
@@ -60,6 +60,13 @@ export default function HostDashboard() {
 
     return (
         <div className="p-4 md:p-8 max-w-6xl mx-auto min-h-screen relative">
+            <button
+                onClick={() => navigate('/')}
+                className="mb-6 inline-flex items-center rounded-full border border-white/20 bg-white/5 px-4 py-2 text-sm font-black tracking-wide text-teal-300 hover:bg-white/10 hover:text-teal-200 transition-colors"
+                title="Về trang chủ"
+            >
+                QUIZ ARENA
+            </button>
             <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
                 <h1 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-500">
                     Chọn Bài Test Để Tổ Chức

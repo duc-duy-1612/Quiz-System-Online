@@ -2,9 +2,12 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Users, Presentation } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { clearAuth, getUser, isAuthenticated } from '../lib/auth';
 
 export default function Home() {
     const navigate = useNavigate();
+    const loggedIn = isAuthenticated();
+    const user = getUser();
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen p-4">
@@ -18,6 +21,30 @@ export default function Home() {
                 </h1>
                 <p className="text-xl text-slate-300 font-medium tracking-wide">Enter the race. Outsmart your opponents.</p>
             </motion.div>
+
+            <div className="mb-8 flex items-center gap-3">
+                {loggedIn ? (
+                    <>
+                        <span className="text-slate-300">Xin chào, <span className="font-bold text-emerald-400">{user?.name || user?.email}</span></span>
+                        <button
+                            onClick={() => {
+                                clearAuth();
+                                navigate('/auth');
+                            }}
+                            className="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-xl text-sm font-bold"
+                        >
+                            Đăng xuất
+                        </button>
+                    </>
+                ) : (
+                    <button
+                        onClick={() => navigate('/auth')}
+                        className="bg-emerald-600 hover:bg-emerald-500 px-5 py-3 rounded-xl text-sm font-bold"
+                    >
+                        Đăng nhập / Đăng ký
+                    </button>
+                )}
+            </div>
 
             <div className="flex flex-col md:flex-row gap-6 w-full max-w-2xl">
                 {/* Guest Card */}
@@ -38,7 +65,7 @@ export default function Home() {
                 <motion.div 
                     whileHover={{ scale: 1.05, translateY: -5 }}
                     whileTap={{ scale: 0.95 }}
-                    onClick={() => navigate('/host')}
+                    onClick={() => navigate(loggedIn ? '/host' : '/auth')}
                     className="flex-1 bg-white/10 backdrop-blur-md rounded-3xl p-8 border border-white/20 shadow-2xl cursor-pointer hover:bg-white/15 transition-all group relative overflow-hidden"
                 >
                     <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/20 rounded-bl-full -z-10 group-hover:scale-150 transition-transform duration-500"></div>

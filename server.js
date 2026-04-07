@@ -3,11 +3,16 @@ const http = require('http');
 const { Server } = require('socket.io');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const User = require('./models/User');
+const authMiddleware = require('./middleware/auth');
 
 const app = express();
 const server = http.createServer(app);
 // Thiết lập CORS để React (cổng 5173) có thể trò chuyện với Express (Cổng 5000)
 const io = new Server(server, { cors: { origin: '*' } });
+const JWT_SECRET = process.env.JWT_SECRET || 'quiz_super_secret_key';
 
 app.use(cors());
 app.use(express.json());
@@ -43,6 +48,88 @@ const CardSchema = new mongoose.Schema({
 const Card = mongoose.models.Card || mongoose.model('Card', CardSchema);
 
 // ==== REST API ====
+app.post('/api/auth/register', async (req, res) => {
+    try {
+        const { name, email, password } = req.body;
+        if (!name || !email || !password) {
+            return res.status(400).json({ message: 'Vui lòng nhập đầy đủ name, email, password' });
+        }
+        if (password.length < 6) {
+            return res.status(400).json({ message: 'Mật khẩu tối thiểu 6 ký tự' });
+        }
+
+        const normalizedEmail = email.toLowerCase().trim();
+        const existingUser = await User.findOne({ email: normalizedEmail });
+        if (existingUser) {
+            return res.status(409).json({ message: 'Email đã được sử dụng' });
+        }
+
+        const passwordHash = await bcrypt.hash(password, 10);
+        const user = await User.create({
+            name: name.trim(),
+            email: normalizedEmail,
+            password: passwordHash
+        });
+
+        const token = jwt.sign(
+            { id: user._id.toString(), email: user.email, name: user.name },
+            JWT_SECRET,
+            { expiresIn: '7d' }
+        );
+
+        return res.status(201).json({
+            token,
+            user: { id: user._id, name: user.name, email: user.email }
+        });
+    } catch (err) {
+        return res.status(500).json({ message: 'Register failed', error: err.message });
+    }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+    try {
+        const { email, password } = req.body;
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Vui lòng nhập email và password' });
+        }
+
+        const user = await User.findOne({ email: email.toLowerCase().trim() });
+        if (!user) {
+            return res.status(401).json({ message: 'Email hoặc mật khẩu không đúng' });
+        }
+
+        const isValid = await bcrypt.compare(password, user.password);
+        if (!isValid) {
+            return res.status(401).json({ message: 'Email hoặc mật khẩu không đúng' });
+        }
+
+        const token = jwt.sign(
+            { id: user._id.toString(), email: user.email, name: user.name },
+            JWT_SECRET,
+            { expiresIn: '7d' }
+        );
+
+        return res.json({
+            token,
+            user: { id: user._id, name: user.name, email: user.email }
+        });
+    } catch (err) {
+        return res.status(500).json({ message: 'Login failed', error: err.message });
+    }
+});
+
+app.get('/api/auth/me', authMiddleware, async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id).select('-password');
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        return res.json(user);
+    } catch (err) {
+        return res.status(500).json({ message: 'Cannot fetch user', error: err.message });
+    }
+});
+
 // API lấy danh sách bài thi cho Host dọn lên giao diện
 app.get('/api/quizzes', async (req, res) => {
     try {
@@ -54,7 +141,7 @@ app.get('/api/quizzes', async (req, res) => {
 });
 
 // Thêm Bộ câu hỏi tùy chỉnh
-app.post('/api/quizzes', async (req, res) => {
+app.post('/api/quizzes', authMiddleware, async (req, res) => {
     try {
         const { title, questions, allowedCards } = req.body;
         const newQuiz = new Quiz({ title, questions, allowedCards });
@@ -270,6 +357,6 @@ io.on('connection', (socket) => {
 });
 
 const PORT = 5000;
-server.listen(PORT, () => {
-    console.log(`🚀 MERN Backend (Socket & API) xịn xò đang chạy trên cổng ${PORT}`);
+server.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 MERN Backend (Socket & API) xịn xò đang chạy trên cổng ${PORT} (0.0.0.0)`);
 });

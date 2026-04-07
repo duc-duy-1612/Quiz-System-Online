@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
+import AuthPage from './pages/AuthPage';
 import HostDashboard from './pages/HostDashboard';
 import HostCreateQuiz from './pages/HostCreateQuiz';
 import HostLobby from './pages/HostLobby';
@@ -7,6 +8,7 @@ import HostGame from './pages/HostGame';
 import GuestJoin from './pages/GuestJoin';
 import GuestLobby from './pages/GuestLobby';
 import GuestGame from './pages/GuestGame';
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
   return (
@@ -18,14 +20,15 @@ function App() {
         
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/auth" element={<AuthPage />} />
           
           {/* Host Routes */}
-          <Route path="/host" element={<HostDashboard />} />
-          <Route path="/host/create" element={<HostCreateQuiz />} />
-          <Route path="/host/lobby" element={<HostLobby />} />
-          <Route path="/host/game" element={<HostGame />} />
+          <Route path="/host" element={<ProtectedRoute><HostDashboard /></ProtectedRoute>} />
+          <Route path="/host/create" element={<ProtectedRoute><HostCreateQuiz /></ProtectedRoute>} />
+          <Route path="/host/lobby" element={<ProtectedRoute><HostLobby /></ProtectedRoute>} />
+          <Route path="/host/game" element={<ProtectedRoute><HostGame /></ProtectedRoute>} />
           
-          {/* Guest Routes */}
+          {/* Guest Routes (public for quick QR join) */}
           <Route path="/join" element={<GuestJoin />} />
           <Route path="/lobby" element={<GuestLobby />} />
           <Route path="/play" element={<GuestGame />} />

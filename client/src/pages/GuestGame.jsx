@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../lib/api';
 import { socket } from '../socket';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -52,7 +52,7 @@ export default function GuestGame() {
         if(!pin || !quizId) navigate('/');
 
         // Bóc tách API lấy list Câu hỏi
-        axios.get(`http://localhost:5000/api/quizzes/${quizId}`)
+        api.get(`/api/quizzes/${quizId}`)
             .then(res => {
                 const data = res.data;
                 // Xáo trộn ngẫu nhiên danh sách câu hỏi
@@ -67,7 +67,7 @@ export default function GuestGame() {
             .catch(err => { console.error(err); navigate('/'); });
 
         // Tải danh sách Thẻ bài
-        axios.get(`http://localhost:5000/api/cards`)
+        api.get('/api/cards')
             .then(res => setAllCards(res.data))
             .catch(err => console.error(err));
 
@@ -214,6 +214,12 @@ export default function GuestGame() {
                     <p className="text-2xl text-slate-300">Điểm tổng kết chặng đua của bạn</p>
                     <p className="text-[120px] font-black mt-4 drop-shadow-[0_0_20px_rgba(251,191,36,0.6)]">{score}</p>
                     <p className="text-slate-200 mt-8 text-xl font-bold">Hãy ngẩng cao đầu nhìn lên bảng máy chiếu (màn hình Host) để xem lọt Top mấy nhé!</p>
+                    <button
+                        onClick={() => navigate('/')}
+                        className="mt-8 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-6 rounded-xl transition-colors"
+                    >
+                        Home
+                    </button>
                 </motion.div>
             </div>
         )
